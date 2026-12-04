@@ -27,12 +27,29 @@ jobs:
       - name: Run API Tests
         run: mvn -B clean test -f api-automation/pom.xml
 
-      - name: Upload API Test Reports
+      - name: Generate API Dashboard
+        if: always()
+        run: |
+          mkdir -p test-output/api
+
+          if [ -d api-automation/target/surefire-reports ]; then
+            cp -R api-automation/target/surefire-reports/. test-output/api/
+
+            if find api-automation/target/surefire-reports -maxdepth 1 -name 'TEST-*.xml' -print -quit | grep -q .; then
+              javac report-generator/ReportGenerator.java
+
+              java -cp report-generator ReportGenerator \
+                api-automation/target/surefire-reports \
+                test-output/api/index.html
+            fi
+          fi
+
+      - name: Upload API Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: api-test-reports
-          path: api-automation/target/surefire-reports/
+          path: test-output/api/
           if-no-files-found: ignore
 
   ui-tests:
@@ -53,10 +70,27 @@ jobs:
       - name: Run UI Tests
         run: mvn -B clean test -Dheadless=true -f ui-automation/pom.xml
 
-      - name: Upload UI Test Reports
+      - name: Generate UI Dashboard
+        if: always()
+        run: |
+          mkdir -p test-output/ui
+
+          if [ -d ui-automation/target/surefire-reports ]; then
+            cp -R ui-automation/target/surefire-reports/. test-output/ui/
+
+            if find ui-automation/target/surefire-reports -maxdepth 1 -name 'TEST-*.xml' -print -quit | grep -q .; then
+              javac report-generator/ReportGenerator.java
+
+              java -cp report-generator ReportGenerator \
+                ui-automation/target/surefire-reports \
+                test-output/ui/index.html
+            fi
+          fi
+
+      - name: Upload UI Reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ui-test-reports
-          path: ui-automation/target/surefire-reports/
+          path: test-output/ui/
           if-no-files-found: ignore

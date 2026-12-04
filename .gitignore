@@ -1,3 +1,4 @@
+
 # Maven build output
 **/target/
 
@@ -9,3 +10,10 @@
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Test reports
+reports/
+test-output/
+
+# Compiled Java files
+*.class
