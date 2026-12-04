@@ -12,6 +12,8 @@ import com.qatask.pages.CheckoutPage;
 import com.qatask.pages.LoginPage;
 import com.qatask.pages.ProductsPage;
 
+import org.openqa.selenium.chrome.ChromeOptions;
+
 public class BaseTest {
 
     protected WebDriver driver;
@@ -22,19 +24,26 @@ public class BaseTest {
     protected CheckoutPage checkoutPage;
 
     @BeforeMethod
-    public void setUp() {
+public void setUp() {
 
-        driver = new ChromeDriver();
+    ChromeOptions options = new ChromeOptions();
 
-        driver.manage().window().maximize();
-
-        driver.get("https://www.saucedemo.com/");
-
-        loginPage = new LoginPage(driver);
-        productsPage = new ProductsPage(driver);
-        cartPage = new CartPage(driver);
-        checkoutPage = new CheckoutPage(driver);
+    if (Boolean.getBoolean("headless")) {
+        options.addArguments("--headless=new");
+        options.addArguments("--no-sandbox");
+        options.addArguments("--disable-dev-shm-usage");
     }
+
+    driver = new ChromeDriver(options);
+
+    driver.manage().window().maximize();
+    driver.get("https://www.saucedemo.com/");
+
+    loginPage = new LoginPage(driver);
+    productsPage = new ProductsPage(driver);
+    cartPage = new CartPage(driver);
+    checkoutPage = new CheckoutPage(driver);
+}
 
     protected void loginAsStandardUser() {
 
