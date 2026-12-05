@@ -69,7 +69,7 @@ jobs:
           cache: maven
 
       - name: Run UI Tests
-        run: mvn -B clean test -Dheadless=true -f ui-automation/pom.xml
+        run: mvn -U -B clean test -Dheadless=true -f ui-automation/pom.xml
 
       - name: Generate UI Dashboard
         if: always()
