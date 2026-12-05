@@ -31,5 +31,6 @@ public class LoginPage {
     public void logout() {
         common.click(LoginPageElements.MENU_BUTTON);
         common.click(LoginPageElements.LOGOUT_LINK);
+        common.waitForElementVisible(LoginPageElements.USERNAME);
     }
 }

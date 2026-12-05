@@ -38,6 +38,7 @@ public class ProductsPage {
     public void openCart() {
         common.click(ProductsPageElements.CART_LINK);
         common.waitForUrlContains("cart.html");
+        common.waitForElementVisible(CartPageElements.CART_ITEMS);
     }
 
     public void sortPriceLowToHigh() {
@@ -45,7 +46,9 @@ public class ProductsPage {
     }
 
     public List<Double> getProductPrices() {
-        List<String> priceTexts = common.getTexts(ProductsPageElements.PRODUCT_PRICES);
+        List<String> priceTexts =
+                common.getTexts(ProductsPageElements.PRODUCT_PRICES);
+
         List<Double> prices = new ArrayList<>();
 
         for (String price : priceTexts) {

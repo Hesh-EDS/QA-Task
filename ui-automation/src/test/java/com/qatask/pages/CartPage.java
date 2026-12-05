@@ -1,3 +1,4 @@
+
 package com.qatask.pages;
 
 import java.util.List;
@@ -8,6 +9,7 @@ import com.qatask.elements.CartPageElements;
 import com.qatask.utils.CommonMethods;
 
 public class CartPage {
+
     private final CommonMethods common;
 
     public CartPage(WebDriver driver) {
@@ -22,10 +24,9 @@ public class CartPage {
         return common.getElementCount(CartPageElements.CART_ITEMS);
     }
 
-    
     public void removeBackpack() {
         common.click(CartPageElements.REMOVE_BACKPACK);
-        common.waitUntilInvisible(CartPageElements.CART_ITEMS);
+        common.waitUntilInvisible(CartPageElements.REMOVE_BACKPACK);
     }
 
     public void continueShopping() {
@@ -35,5 +36,6 @@ public class CartPage {
 
     public void checkout() {
         common.click(CartPageElements.CHECKOUT);
+        common.waitForUrlContains("checkout-step-one.html");
     }
 }

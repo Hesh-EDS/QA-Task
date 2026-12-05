@@ -26,6 +26,11 @@ public class CheckoutPage {
 
     public void continueToOverview() {
         common.click(CheckoutPageElements.CONTINUE);
+
+        common.waitForAnyElementVisible(
+                CheckoutPageElements.ERROR_MESSAGE,
+                CheckoutPageElements.OVERVIEW
+        );
     }
 
     public String getErrorMessage() {

@@ -23,7 +23,9 @@ public class CommonMethods {
     }
 
     public void click(By locator) {
-        wait.until(ExpectedConditions.elementToBeClickable(locator)).click();
+        wait.until(
+                ExpectedConditions.elementToBeClickable(locator)
+        ).click();
     }
 
     public void enterText(By locator, String value) {
@@ -51,7 +53,9 @@ public class CommonMethods {
     }
 
     public List<String> getTexts(By locator) {
-        wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(locator));
+        wait.until(
+                ExpectedConditions.presenceOfAllElementsLocatedBy(locator)
+        );
 
         return driver.findElements(locator).stream()
                 .map(WebElement::getText)
@@ -66,14 +70,30 @@ public class CommonMethods {
     }
 
     public void waitForUrlContains(String expectedText) {
-        wait.until(ExpectedConditions.urlContains(expectedText));
+        wait.until(
+                ExpectedConditions.urlContains(expectedText)
+        );
     }
 
     public void waitUntilInvisible(By locator) {
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(locator));
+        wait.until(
+                ExpectedConditions.invisibilityOfElementLocated(locator)
+        );
     }
 
     public void waitForElementVisible(By locator) {
-        wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(locator)
+        );
     }
+
+    public void waitForAnyElementVisible(By firstLocator, By secondLocator) {
+    wait.until(driver ->
+            driver.findElements(firstLocator).stream()
+                    .anyMatch(WebElement::isDisplayed)
+            || driver.findElements(secondLocator).stream()
+                    .anyMatch(WebElement::isDisplayed)
+    );
+}
+
 }
