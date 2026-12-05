@@ -39,8 +39,8 @@ jobs:
             if find api-automation/target/surefire-reports -maxdepth 1 -name 'TEST-*.xml' -print -quit | grep -q .; then
               javac report-generator/ReportGenerator.java
               java -cp report-generator ReportGenerator \
-                api-automation/target/surefire-reports \
-                test-output/api/index.html
+                test-output/api/index.html \
+                api-automation/target/surefire-reports
             fi
           fi
 
@@ -82,8 +82,8 @@ jobs:
             if find ui-automation/target/surefire-reports -maxdepth 1 -name 'TEST-*.xml' -print -quit | grep -q .; then
               javac report-generator/ReportGenerator.java
               java -cp report-generator ReportGenerator \
-                ui-automation/target/surefire-reports \
-                test-output/ui/index.html
+                test-output/ui/index.html \
+                ui-automation/target/surefire-reports
             fi
           fi
 

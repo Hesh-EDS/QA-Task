@@ -15,9 +15,9 @@ public class ReportGenerator {
 
     public static void main(String[] args) throws Exception {
 
-        if (args.length < 3) {
+        if (args.length < 2) {
             System.out.println(
-                "Usage: java ReportGenerator <output-file> <xml-folder-1> <xml-folder-2>"
+                "Usage: java ReportGenerator <output-file> <xml-folder-1> [xml-folder-2]"
             );
             return;
         }
