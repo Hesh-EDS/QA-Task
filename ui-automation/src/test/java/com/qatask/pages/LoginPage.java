@@ -1,3 +1,4 @@
+
 package com.qatask.pages;
 
 import org.openqa.selenium.WebDriver;
@@ -6,16 +7,15 @@ import com.qatask.elements.LoginPageElements;
 import com.qatask.utils.CommonMethods;
 
 public class LoginPage {
+
     private final CommonMethods common;
-
-
-    public boolean isLoginPageDisplayed() {
-        return common.isDisplayed(LoginPageElements.USERNAME);
-    }
-
 
     public LoginPage(WebDriver driver) {
         this.common = new CommonMethods(driver);
+    }
+
+    public boolean isLoginPageDisplayed() {
+        return common.isDisplayed(LoginPageElements.USERNAME);
     }
 
     public void login(String username, String password) {

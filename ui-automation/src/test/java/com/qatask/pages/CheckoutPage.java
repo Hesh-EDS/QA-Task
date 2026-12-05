@@ -1,3 +1,4 @@
+
 package com.qatask.pages;
 
 import org.openqa.selenium.WebDriver;
@@ -6,13 +7,18 @@ import com.qatask.elements.CheckoutPageElements;
 import com.qatask.utils.CommonMethods;
 
 public class CheckoutPage {
+
     private final CommonMethods common;
 
     public CheckoutPage(WebDriver driver) {
         this.common = new CommonMethods(driver);
     }
 
-    public void enterCustomerDetails(String firstName, String lastName, String postalCode) {
+    public void enterCustomerDetails(
+            String firstName,
+            String lastName,
+            String postalCode) {
+
         common.enterText(CheckoutPageElements.FIRST_NAME, firstName);
         common.enterText(CheckoutPageElements.LAST_NAME, lastName);
         common.enterText(CheckoutPageElements.POSTAL_CODE, postalCode);
@@ -40,5 +46,6 @@ public class CheckoutPage {
 
     public void backToProducts() {
         common.click(CheckoutPageElements.BACK_HOME);
+        common.waitForUrlContains("inventory.html");
     }
 }

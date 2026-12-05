@@ -3,6 +3,7 @@ package com.qatask.utils;
 
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.chrome.ChromeOptions;
 import org.testng.Assert;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
@@ -11,8 +12,6 @@ import com.qatask.pages.CartPage;
 import com.qatask.pages.CheckoutPage;
 import com.qatask.pages.LoginPage;
 import com.qatask.pages.ProductsPage;
-
-import org.openqa.selenium.chrome.ChromeOptions;
 
 public class BaseTest {
 
@@ -24,30 +23,33 @@ public class BaseTest {
     protected CheckoutPage checkoutPage;
 
     @BeforeMethod
-public void setUp() {
+    public void setUp() {
 
-    ChromeOptions options = new ChromeOptions();
+        ChromeOptions options = new ChromeOptions();
 
-    if (Boolean.getBoolean("headless")) {
-        options.addArguments("--headless=new");
-        options.addArguments("--no-sandbox");
-        options.addArguments("--disable-dev-shm-usage");
+        if (Boolean.getBoolean("headless")) {
+            options.addArguments("--headless=new");
+            options.addArguments("--no-sandbox");
+            options.addArguments("--disable-dev-shm-usage");
+        }
+
+        driver = new ChromeDriver(options);
+
+        driver.manage().window().maximize();
+        driver.get("https://www.saucedemo.com/");
+
+        loginPage = new LoginPage(driver);
+        productsPage = new ProductsPage(driver);
+        cartPage = new CartPage(driver);
+        checkoutPage = new CheckoutPage(driver);
     }
-
-    driver = new ChromeDriver(options);
-
-    driver.manage().window().maximize();
-    driver.get("https://www.saucedemo.com/");
-
-    loginPage = new LoginPage(driver);
-    productsPage = new ProductsPage(driver);
-    cartPage = new CartPage(driver);
-    checkoutPage = new CheckoutPage(driver);
-}
 
     protected void loginAsStandardUser() {
 
-        loginPage.login("standard_user", "secret_sauce");
+        loginPage.login(
+                User.STANDARD_USERNAME,
+                User.STANDARD_PASSWORD
+        );
 
         Assert.assertEquals(
                 productsPage.getPageTitle(),

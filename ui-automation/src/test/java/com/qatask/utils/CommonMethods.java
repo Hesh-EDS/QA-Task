@@ -28,27 +28,31 @@ public class CommonMethods {
 
     public void enterText(By locator, String value) {
         WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(locator));
+                ExpectedConditions.visibilityOfElementLocated(locator)
+        );
         element.clear();
         element.sendKeys(value);
     }
 
     public String getText(By locator) {
         return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(locator)).getText();
+                ExpectedConditions.visibilityOfElementLocated(locator)
+        ).getText();
     }
 
     public boolean isDisplayed(By locator) {
         return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(locator)).isDisplayed();
+                ExpectedConditions.visibilityOfElementLocated(locator)
+        ).isDisplayed();
     }
 
     public int getElementCount(By locator) {
-    return driver.findElements(locator).size();
+        return driver.findElements(locator).size();
     }
 
     public List<String> getTexts(By locator) {
         wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(locator));
+
         return driver.findElements(locator).stream()
                 .map(WebElement::getText)
                 .collect(Collectors.toList());
@@ -56,7 +60,8 @@ public class CommonMethods {
 
     public void selectByValue(By locator, String value) {
         WebElement element = wait.until(
-                ExpectedConditions.visibilityOfElementLocated(locator));
+                ExpectedConditions.visibilityOfElementLocated(locator)
+        );
         new Select(element).selectByValue(value);
     }
 
@@ -68,4 +73,7 @@ public class CommonMethods {
         wait.until(ExpectedConditions.invisibilityOfElementLocated(locator));
     }
 
+    public void waitForElementVisible(By locator) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+    }
 }

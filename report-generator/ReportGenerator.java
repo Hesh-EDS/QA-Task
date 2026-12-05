@@ -2,20 +2,27 @@
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
+
+import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
-import org.w3c.dom.*;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
 public class ReportGenerator {
 
     public static void main(String[] args) throws Exception {
 
-        if (args.length < 2) {
-            System.out.println("Usage: java ReportGenerator <xml-folder> <output-file>");
+        if (args.length < 3) {
+            System.out.println(
+                "Usage: java ReportGenerator <output-file> <xml-folder-1> <xml-folder-2>"
+            );
             return;
         }
 
-        File reportFolder = new File(args[0]);
-        File outputFile = new File(args[1]);
+        File outputFile = new File(args[0]);
 
         int total = 0;
         int passed = 0;
@@ -24,82 +31,125 @@ public class ReportGenerator {
 
         StringBuilder testRows = new StringBuilder();
 
-        File[] xmlFiles = reportFolder.listFiles(
-            (dir, name) -> name.startsWith("TEST-") && name.endsWith(".xml")
+        DocumentBuilderFactory factory =
+                DocumentBuilderFactory.newInstance();
+
+        factory.setFeature(
+            XMLConstants.FEATURE_SECURE_PROCESSING, true
         );
-
-        if (xmlFiles == null || xmlFiles.length == 0) {
-            throw new IllegalStateException("No Surefire XML report files found.");
-        }
-
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 
         factory.setFeature(
             "http://apache.org/xml/features/disallow-doctype-decl", true
         );
+
         factory.setFeature(
             "http://xml.org/sax/features/external-general-entities", false
         );
+
         factory.setFeature(
             "http://xml.org/sax/features/external-parameter-entities", false
         );
 
-        for (File xmlFile : xmlFiles) {
+        factory.setXIncludeAware(false);
+        factory.setExpandEntityReferences(false);
 
-            Document document = factory.newDocumentBuilder().parse(xmlFile);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
 
-            NodeList tests = document.getElementsByTagName("testcase");
+        for (int folderIndex = 1;
+                folderIndex < args.length;
+                folderIndex++) {
 
-            for (int i = 0; i < tests.getLength(); i++) {
+            File reportFolder = new File(args[folderIndex]);
 
-                Element test = (Element) tests.item(i);
+            if (!reportFolder.isDirectory()) {
+                throw new IllegalArgumentException(
+                    "Report folder not found: " + reportFolder
+                );
+            }
 
-                String name = test.getAttribute("name");
-                String className = test.getAttribute("classname");
-                String duration = test.getAttribute("time");
+            File[] xmlFiles = reportFolder.listFiles(
+                (dir, name) ->
+                    name.startsWith("TEST-") && name.endsWith(".xml")
+            );
 
-                total++;
+            if (xmlFiles == null || xmlFiles.length == 0) {
+                throw new IllegalStateException(
+                    "No Surefire XML report files found in: "
+                    + reportFolder
+                );
+            }
 
-                String status;
-                String badgeClass;
+            Arrays.sort(xmlFiles);
 
-                if (test.getElementsByTagName("failure").getLength() > 0
-                        || test.getElementsByTagName("error").getLength() > 0) {
+            String source = getSourceName(reportFolder);
 
-                    failed++;
-                    status = "FAIL";
-                    badgeClass = "fail";
+            for (File xmlFile : xmlFiles) {
 
-                } else if (test.getElementsByTagName("skipped").getLength() > 0) {
+                Document document = factory
+                        .newDocumentBuilder()
+                        .parse(xmlFile);
 
-                    skipped++;
-                    status = "SKIP";
-                    badgeClass = "skip";
+                NodeList tests =
+                        document.getElementsByTagName("testcase");
 
-                } else {
+                for (int i = 0; i < tests.getLength(); i++) {
 
-                    passed++;
-                    status = "PASS";
-                    badgeClass = "pass";
+                    Element test = (Element) tests.item(i);
+
+                    String name = test.getAttribute("name");
+                    String className = test.getAttribute("classname");
+                    String duration = test.getAttribute("time");
+
+                    total++;
+
+                    String status;
+                    String badgeClass;
+
+                    if (test.getElementsByTagName("failure").getLength() > 0
+                            || test.getElementsByTagName("error").getLength() > 0) {
+
+                        failed++;
+                        status = "FAIL";
+                        badgeClass = "fail";
+
+                    } else if (
+                        test.getElementsByTagName("skipped").getLength() > 0
+                    ) {
+
+                        skipped++;
+                        status = "SKIP";
+                        badgeClass = "skip";
+
+                    } else {
+
+                        passed++;
+                        status = "PASS";
+                        badgeClass = "pass";
+                    }
+
+                    String displayName = className.isEmpty()
+                            ? name
+                            : className + " - " + name;
+
+                    testRows.append("<tr><td>")
+                        .append(escape(source))
+                        .append("</td><td>")
+                        .append(escape(displayName))
+                        .append("</td><td><span class='badge ")
+                        .append(badgeClass)
+                        .append("'>")
+                        .append(status)
+                        .append("</span></td><td>")
+                        .append(escape(duration))
+                        .append(" seconds</td></tr>");
                 }
-
-                String displayName = className.isEmpty()
-                        ? name
-                        : className + " - " + name;
-
-                testRows.append("<tr><td>")
-                    .append(escape(displayName))
-                    .append("</td><td><span class='badge ")
-                    .append(badgeClass)
-                    .append("'>")
-                    .append(status)
-                    .append("</span></td><td>")
-                    .append(escape(duration))
-                    .append(" seconds</td></tr>");
             }
         }
 
-        int passRate = total == 0 ? 0 : (passed * 100 / total);
+        int passRate = total == 0
+                ? 0
+                : (passed * 100 / total);
 
         String html = """
             <!DOCTYPE html>
@@ -107,7 +157,8 @@ public class ReportGenerator {
 
             <head>
                 <meta charset="UTF-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <meta name="viewport"
+                      content="width=device-width, initial-scale=1">
 
                 <title>QA Automation Dashboard</title>
 
@@ -126,7 +177,7 @@ public class ReportGenerator {
                     }
 
                     .container {
-                        max-width: 1100px;
+                        max-width: 1200px;
                         margin: auto;
                     }
 
@@ -195,9 +246,14 @@ public class ReportGenerator {
                         box-shadow: 0 2px 8px #0000000a;
                     }
 
+                    .table-wrapper {
+                        overflow-x: auto;
+                    }
+
                     table {
                         width: 100%;
                         border-collapse: collapse;
+                        min-width: 650px;
                     }
 
                     th, td {
@@ -256,7 +312,7 @@ public class ReportGenerator {
                     <h1>QA Automation Dashboard</h1>
 
                     <p class="subtitle">
-                        Test Execution Summary
+                        Combined API and UI Test Execution Summary
                     </p>
 
                     <div class="cards">
@@ -290,11 +346,9 @@ public class ReportGenerator {
                         </strong>
 
                         <div class="progress">
-
                             <div class="progress-bar"
                                  style="width:__PASS_RATE__%">
                             </div>
-
                         </div>
 
                     </div>
@@ -303,21 +357,26 @@ public class ReportGenerator {
 
                         <h2>Test Case Results</h2>
 
-                        <table>
+                        <div class="table-wrapper">
 
-                            <thead>
-                                <tr>
-                                    <th>Test Name</th>
-                                    <th>Status</th>
-                                    <th>Duration</th>
-                                </tr>
-                            </thead>
+                            <table>
 
-                            <tbody>
-                                __TEST_ROWS__
-                            </tbody>
+                                <thead>
+                                    <tr>
+                                        <th>Test Source</th>
+                                        <th>Test Name</th>
+                                        <th>Status</th>
+                                        <th>Duration</th>
+                                    </tr>
+                                </thead>
 
-                        </table>
+                                <tbody>
+                                    __TEST_ROWS__
+                                </tbody>
+
+                            </table>
+
+                        </div>
 
                     </div>
 
@@ -347,8 +406,28 @@ public class ReportGenerator {
         System.out.println("Passed: " + passed);
         System.out.println("Failed: " + failed);
         System.out.println("Skipped: " + skipped);
+        System.out.println("Pass Rate: " + passRate + "%");
 
-        System.out.println("HTML Dashboard generated: " + outputPath);
+        System.out.println(
+            "HTML Dashboard generated: " + outputPath
+        );
+    }
+
+    private static String getSourceName(File reportFolder) {
+
+        File targetFolder = reportFolder.getParentFile();
+
+        if (targetFolder == null
+                || targetFolder.getParentFile() == null) {
+            return reportFolder.getName();
+        }
+
+        String projectName =
+                targetFolder.getParentFile().getName();
+
+        return projectName
+                .replace("-", " ")
+                .toUpperCase();
     }
 
     private static String escape(String value) {

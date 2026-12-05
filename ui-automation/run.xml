@@ -5,12 +5,9 @@
 
     <test name="SauceDemo UI Regression Tests">
 
-        <classes>
-            <class name="com.qatask.tests.LoginTests"/>
-            <class name="com.qatask.tests.ProductTests"/>
-            <class name="com.qatask.tests.CartTests"/>
-            <class name="com.qatask.tests.CheckoutTests"/>
-        </classes>
+        <packages>
+            <package name="com.qatask.tests"/>
+        </packages>
 
     </test>
 
