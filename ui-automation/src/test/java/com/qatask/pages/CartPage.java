@@ -6,6 +6,7 @@ import java.util.List;
 import org.openqa.selenium.WebDriver;
 
 import com.qatask.elements.CartPageElements;
+import com.qatask.elements.ProductsPageElements;
 import com.qatask.utils.CommonMethods;
 
 public class CartPage {
@@ -32,6 +33,7 @@ public class CartPage {
     public void continueShopping() {
         common.click(CartPageElements.CONTINUE_SHOPPING);
         common.waitForUrlContains("inventory.html");
+        common.waitForText(ProductsPageElements.PAGE_TITLE, "Products");
     }
 
     public void checkout() {

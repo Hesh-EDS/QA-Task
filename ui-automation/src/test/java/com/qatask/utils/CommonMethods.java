@@ -87,6 +87,12 @@ public class CommonMethods {
         );
     }
 
+    public void waitForText(By locator, String text) {
+        wait.until(
+                ExpectedConditions.textToBePresentInElementLocated(locator, text)
+        );
+    }
+
     public void waitForAnyElementVisible(By firstLocator, By secondLocator) {
     wait.until(driver ->
             driver.findElements(firstLocator).stream()
