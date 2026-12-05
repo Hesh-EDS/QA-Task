@@ -1,6 +1,8 @@
 
 package com.qatask.utils;
 
+import java.util.Map;
+
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -26,6 +28,13 @@ public class BaseTest {
     public void setUp() {
 
         ChromeOptions options = new ChromeOptions();
+
+        options.addArguments("--disable-features=PasswordLeakDetection");
+
+        options.setExperimentalOption("prefs", Map.of(
+                "credentials_enable_service", false,
+                "profile.password_manager_enabled", false
+        ));
 
         if (Boolean.getBoolean("headless")) {
             options.addArguments("--headless=new");
