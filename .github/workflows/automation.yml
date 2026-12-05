@@ -107,7 +107,7 @@ jobs:
       - name: Set up k6
         uses: grafana/setup-k6-action@v1
 
-        - name: Create Performance Reports Directory
+      - name: Create Performance Reports Directory
         run: mkdir -p reports/performance
 
       - name: Run Smoke Test
