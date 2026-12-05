@@ -1,15 +1,16 @@
 
-name: API and UI Automation
+name: API, UI and Performance Automation
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
   workflow_dispatch:
 
 jobs:
   api-tests:
+    if: github.event_name != 'workflow_dispatch'
     name: API Automation Tests
     runs-on: ubuntu-latest
 
@@ -37,7 +38,6 @@ jobs:
 
             if find api-automation/target/surefire-reports -maxdepth 1 -name 'TEST-*.xml' -print -quit | grep -q .; then
               javac report-generator/ReportGenerator.java
-
               java -cp report-generator ReportGenerator \
                 api-automation/target/surefire-reports \
                 test-output/api/index.html
@@ -53,6 +53,7 @@ jobs:
           if-no-files-found: ignore
 
   ui-tests:
+    if: github.event_name != 'workflow_dispatch'
     name: UI Automation Tests
     runs-on: ubuntu-latest
 
@@ -80,7 +81,6 @@ jobs:
 
             if find ui-automation/target/surefire-reports -maxdepth 1 -name 'TEST-*.xml' -print -quit | grep -q .; then
               javac report-generator/ReportGenerator.java
-
               java -cp report-generator ReportGenerator \
                 ui-automation/target/surefire-reports \
                 test-output/ui/index.html
@@ -93,4 +93,38 @@ jobs:
         with:
           name: ui-test-reports
           path: test-output/ui/
+          if-no-files-found: ignore
+
+  performance-tests:
+    if: github.event_name == 'workflow_dispatch'
+    name: Performance Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run Smoke Test
+        env:
+          K6_WEB_DASHBOARD: "true"
+          K6_WEB_DASHBOARD_PERIOD: "1s"
+          K6_WEB_DASHBOARD_EXPORT: reports/performance/smoke-test-report.html
+        run: k6 run performance/smoke-test.js
+
+      - name: Run Load Test
+        env:
+          K6_WEB_DASHBOARD: "true"
+          K6_WEB_DASHBOARD_PERIOD: "1s"
+          K6_WEB_DASHBOARD_EXPORT: reports/performance/load-test-report.html
+        run: k6 run performance/load-test.js
+
+      - name: Upload Performance Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: performance-test-reports
+          path: reports/performance/*.html
           if-no-files-found: ignore

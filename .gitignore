@@ -13,7 +13,6 @@ Thumbs.db
 
 # Test reports
 reports/
-test-output/
 
 # Compiled Java files
 *.class
