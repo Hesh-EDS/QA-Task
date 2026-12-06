@@ -61,6 +61,7 @@ QA-Task/
 |-- performance/
 |   |-- smoke-test.js
 |   |-- load-test.js
+|   |-- spike-test.js
 |
 |-- report-generator/
 |   |-- ReportGenerator.java
@@ -218,6 +219,17 @@ k6 run performance/load-test.js
 | HTTP Request Failure Rate | Less than 1% |
 | 95th Percentile Response Time | Less than 2000 ms |
 | Check Success Rate | Greater than 99% |
+
+### Spike Test
+
+The spike test rapidly increases the workload from 5 to 50 virtual users,
+holds the spike, and allows the system to recover at the lower load.
+
+Execute:
+
+```bash
+k6 run performance/spike-test.js
+```
 
 **Note:** Performance tests currently validate the QuickPizza homepage endpoint. Results depend on the test environment and network conditions.
 

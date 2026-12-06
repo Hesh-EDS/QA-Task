@@ -124,6 +124,13 @@ jobs:
           K6_WEB_DASHBOARD_EXPORT: reports/performance/load-test-report.html
         run: k6 run performance/load-test.js
 
+      - name: Run Spike Test
+        env:
+          K6_WEB_DASHBOARD: "true"
+          K6_WEB_DASHBOARD_PERIOD: "1s"
+          K6_WEB_DASHBOARD_EXPORT: reports/performance/spike-test-report.html
+        run: k6 run performance/spike-test.js
+
       - name: Upload Performance Reports
         if: always()
         uses: actions/upload-artifact@v4
